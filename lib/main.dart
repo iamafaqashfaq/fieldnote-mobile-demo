@@ -84,20 +84,24 @@ class _DashboardState extends State<Dashboard> {
                   child: const Icon(Icons.fact_check_outlined,
                       size: 23, color: ink)),
               const SizedBox(width: 10),
-              const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('fieldnote',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -.5,
-                            fontSize: 23)),
-                    Text('FIELD OPERATIONS',
-                        style: TextStyle(
-                            letterSpacing: 1.5,
-                            fontSize: 9,
-                            color: Color(0xffc4d5d9))),
-                  ]),
+              Flexible(
+                  child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: const Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('fieldnote',
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -.5,
+                                    fontSize: 23)),
+                            Text('FIELD OPERATIONS',
+                                style: TextStyle(
+                                    letterSpacing: 1.5,
+                                    fontSize: 9,
+                                    color: Color(0xffc4d5d9))),
+                          ]))),
             ]),
             actions: [
               Padding(
@@ -533,146 +537,152 @@ class _InspectionPageState extends State<InspectionPage> {
               alignment: Alignment.topCenter,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 640),
-                child: ListView(padding: const EdgeInsets.all(16), children: [
-                  Text(job.id,
-                      style: const TextStyle(
-                          color: muted,
-                          letterSpacing: 1.4,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 5),
-                  Text(job.asset,
-                      style: const TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w800,
-                          color: ink)),
-                  const SizedBox(height: 5),
-                  Text(job.site, style: const TextStyle(color: muted)),
-                  const SizedBox(height: 6),
-                  Text('Scheduled ${job.window} · Revision v${job.version}',
-                      style: const TextStyle(color: muted, fontSize: 12)),
-                  const SizedBox(height: 18),
-                  if (locked)
-                    Container(
-                        padding: const EdgeInsets.all(18),
-                        decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14)),
-                        child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _pill('Synced', teal),
-                              const SizedBox(height: 10),
-                              Text('Result: ${job.result}',
-                                  style: const TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold)),
-                              if (job.note.isNotEmpty) Text(job.note),
-                            ]))
-                  else ...[
-                    const Text('CHECKLIST',
-                        style: TextStyle(
-                            color: muted,
-                            fontSize: 11,
-                            letterSpacing: 1.4,
-                            fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 8),
-                    for (var i = 0; i < job.checks.length; i++)
-                      Card(
-                          color: Colors.white,
-                          elevation: 0,
-                          child: CheckboxListTile(
-                            key: Key('check$i'),
-                            activeColor: teal,
-                            title: Text(job.checks[i]),
-                            subtitle: const Text('Confirm visually'),
-                            value: checked.contains(i),
-                            onChanged: submitting
+                child: ListView(
+                    key: const Key('inspectionList'),
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      Text(job.id,
+                          style: const TextStyle(
+                              color: muted,
+                              letterSpacing: 1.4,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 5),
+                      Text(job.asset,
+                          style: const TextStyle(
+                              fontSize: 26,
+                              fontWeight: FontWeight.w800,
+                              color: ink)),
+                      const SizedBox(height: 5),
+                      Text(job.site, style: const TextStyle(color: muted)),
+                      const SizedBox(height: 6),
+                      Text('Scheduled ${job.window} · Revision v${job.version}',
+                          style: const TextStyle(color: muted, fontSize: 12)),
+                      const SizedBox(height: 18),
+                      if (locked)
+                        Container(
+                            padding: const EdgeInsets.all(18),
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(14)),
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  _pill('Synced', teal),
+                                  const SizedBox(height: 10),
+                                  Text('Result: ${job.result}',
+                                      style: const TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold)),
+                                  if (job.note.isNotEmpty) Text(job.note),
+                                ]))
+                      else ...[
+                        const Text('CHECKLIST',
+                            style: TextStyle(
+                                color: muted,
+                                fontSize: 11,
+                                letterSpacing: 1.4,
+                                fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 8),
+                        for (var i = 0; i < job.checks.length; i++)
+                          Card(
+                              color: Colors.white,
+                              elevation: 0,
+                              child: CheckboxListTile(
+                                key: Key('check$i'),
+                                activeColor: teal,
+                                title: Text(job.checks[i]),
+                                subtitle: const Text('Confirm visually'),
+                                value: checked.contains(i),
+                                onChanged: submitting
+                                    ? null
+                                    : (value) => setState(() {
+                                          if (value == true) {
+                                            checked.add(i);
+                                          } else {
+                                            checked.remove(i);
+                                          }
+                                        }),
+                              )),
+                        const SizedBox(height: 18),
+                        const Text('OUTCOME',
+                            style: TextStyle(
+                                color: muted,
+                                fontSize: 11,
+                                letterSpacing: 1.4,
+                                fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 8),
+                        SegmentedButton<String>(
+                            segments: const [
+                              ButtonSegment(
+                                  value: 'PASS',
+                                  label: Text('Pass'),
+                                  icon: Icon(Icons.check_circle_outline)),
+                              ButtonSegment(
+                                  value: 'ISSUE',
+                                  label: Text('Issue found'),
+                                  icon: Icon(Icons.warning_amber)),
+                            ],
+                            selected: {
+                              outcome
+                            },
+                            onSelectionChanged: submitting
                                 ? null
-                                : (value) => setState(() {
-                                      if (value == true) {
-                                        checked.add(i);
-                                      } else {
-                                        checked.remove(i);
-                                      }
-                                    }),
-                          )),
-                    const SizedBox(height: 18),
-                    const Text('OUTCOME',
-                        style: TextStyle(
-                            color: muted,
-                            fontSize: 11,
-                            letterSpacing: 1.4,
-                            fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 8),
-                    SegmentedButton<String>(
-                        segments: const [
-                          ButtonSegment(
-                              value: 'PASS',
-                              label: Text('Pass'),
-                              icon: Icon(Icons.check_circle_outline)),
-                          ButtonSegment(
-                              value: 'ISSUE',
-                              label: Text('Issue found'),
-                              icon: Icon(Icons.warning_amber)),
-                        ],
-                        selected: {
-                          outcome
-                        },
-                        onSelectionChanged: submitting
-                            ? null
-                            : (value) => setState(() => outcome = value.first)),
-                    const SizedBox(height: 16),
-                    TextField(
-                        key: const Key('note'),
-                        controller: note,
-                        minLines: 3,
-                        maxLines: 4,
-                        maxLength: 300,
-                        enabled: !submitting,
-                        onChanged: (_) => setState(() {}),
-                        decoration: InputDecoration(
-                            labelText: outcome == 'ISSUE'
-                                ? 'Issue details (required)'
-                                : 'Add notes (optional)',
-                            alignLabelWithHint: true,
-                            fillColor: Colors.white,
-                            filled: true)),
-                    const SizedBox(height: 8),
-                    Text(
-                        widget.controller.state.online
-                            ? 'Your result is saved locally before sync.'
-                            : 'Offline. Your result will be queued locally.',
-                        style: const TextStyle(color: muted, fontSize: 12)),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                        key: const Key('saveInspection'),
-                        onPressed: !valid
-                            ? null
-                            : () async {
-                                setState(() => submitting = true);
-                                await widget.controller.submit(
-                                    job.id, checked.length, outcome, note.text);
-                                if (!context.mounted) return;
-                                if (widget.controller.pending(job.id) != null ||
-                                    widget.controller.state.jobs
-                                            .firstWhere((x) => x.id == job.id)
-                                            .result !=
-                                        null) {
-                                  Navigator.of(context).pop();
-                                } else {
-                                  setState(() => submitting = false);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                          content:
-                                              Text(widget.controller.message)));
-                                }
-                              },
-                        icon: const Icon(Icons.save_outlined),
-                        label:
-                            Text(submitting ? 'Saving…' : 'Save inspection')),
-                  ],
-                ]),
+                                : (value) =>
+                                    setState(() => outcome = value.first)),
+                        const SizedBox(height: 16),
+                        TextField(
+                            key: const Key('note'),
+                            controller: note,
+                            minLines: 3,
+                            maxLines: 4,
+                            maxLength: 300,
+                            enabled: !submitting,
+                            onChanged: (_) => setState(() {}),
+                            decoration: InputDecoration(
+                                labelText: outcome == 'ISSUE'
+                                    ? 'Issue details (required)'
+                                    : 'Add notes (optional)',
+                                alignLabelWithHint: true,
+                                fillColor: Colors.white,
+                                filled: true)),
+                        const SizedBox(height: 8),
+                        Text(
+                            widget.controller.state.online
+                                ? 'Your result is saved locally before sync.'
+                                : 'Offline. Your result will be queued locally.',
+                            style: const TextStyle(color: muted, fontSize: 12)),
+                        const SizedBox(height: 12),
+                        FilledButton.icon(
+                            key: const Key('saveInspection'),
+                            onPressed: !valid
+                                ? null
+                                : () async {
+                                    setState(() => submitting = true);
+                                    await widget.controller.submit(job.id,
+                                        checked.length, outcome, note.text);
+                                    if (!context.mounted) return;
+                                    if (widget.controller.pending(job.id) !=
+                                            null ||
+                                        widget.controller.state.jobs
+                                                .firstWhere(
+                                                    (x) => x.id == job.id)
+                                                .result !=
+                                            null) {
+                                      Navigator.of(context).pop();
+                                    } else {
+                                      setState(() => submitting = false);
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(SnackBar(
+                                              content: Text(
+                                                  widget.controller.message)));
+                                    }
+                                  },
+                            icon: const Icon(Icons.save_outlined),
+                            label: Text(
+                                submitting ? 'Saving…' : 'Save inspection')),
+                      ],
+                    ]),
               ))),
     );
   }

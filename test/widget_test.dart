@@ -24,15 +24,21 @@ void main() {
     await tester.tap(find.text('Circulation pump 04'));
     await tester.pumpAndSettle();
     final save = find.byKey(const Key('saveInspection'));
-    await tester.scrollUntilVisible(save, 200);
+    final scrollable = find
+        .descendant(
+            of: find.byKey(const Key('inspectionList')),
+            matching: find.byType(Scrollable))
+        .first;
+    await tester.scrollUntilVisible(save, 200, scrollable: scrollable);
     expect(tester.widget<FilledButton>(save).onPressed, isNull);
-    await tester.scrollUntilVisible(find.byKey(const Key('check0')), -200);
+    await tester.scrollUntilVisible(find.byKey(const Key('check0')), -200,
+        scrollable: scrollable);
     for (var i = 0; i < 3; i++) {
       await tester.ensureVisible(find.byKey(Key('check$i')));
       await tester.tap(find.byKey(Key('check$i')));
       await tester.pumpAndSettle();
     }
-    await tester.scrollUntilVisible(save, 200);
+    await tester.scrollUntilVisible(save, 200, scrollable: scrollable);
     expect(tester.widget<FilledButton>(save).onPressed, isNotNull);
     await tester.tap(save);
     await tester.pumpAndSettle();
