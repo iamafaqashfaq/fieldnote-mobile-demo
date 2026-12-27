@@ -2,6 +2,12 @@
 
 An **AI-assisted, synthetic portfolio demonstration** of mobile-first Flutter/Dart engineering. Fieldnote is not an employer's application, contains no real inspection records, and makes no network writes. The in-process API is intentionally simulated.
 
+## Actual Flutter app preview
+
+Real screenshots of the built Flutter web app at a 390 × 844 mobile viewport. The right-hand image shows the offline state retained after page reload; these are not native-device screenshots.
+
+<img src="docs/screenshots/dashboard.jpg" width="280" alt="Fieldnote mobile dashboard"> <img src="docs/screenshots/offline-reopened.jpg" width="280" alt="Fieldnote mobile dashboard reopened offline">
+
 ## What it demonstrates
 
 - Four fictional field inspections, required checklists, issue notes and mobile-first navigation.
@@ -59,4 +65,4 @@ A real deployment would replace the in-process API with HTTP and server-side dur
 
 Automated controller tests cover offline restart, lost acknowledgement, retry, conflicting versions including a second change during review, explicit server choice, incomplete checklist, duplicate requests, independent jobs and corrupted local records. The Flutter widget test exercises the mobile workflow at 390 × 844.
 
-Local Dart static analysis completed without errors/warnings using the installed SDK; the local Flutter command wrapper stalled before test execution. The manual GitHub Actions workflow runs restore, static analysis, Flutter tests, the web build and Android debug compilation. Actual outcomes are recorded separately after checking CI. iOS native runtime is not verified on Linux.
+[CI verification #2](https://github.com/iamafaqashfaq/fieldnote-mobile-demo/actions/runs/52156214196) succeeded: **12 tests passed**, static analysis (no errors/warnings), production Flutter web build, real 390 × 844 browser render/persistence smoke, native wrapper generation and Android debug APK compilation. See [verification details](docs/verification.md). iOS compilation, actual Android/iOS device execution and app store deployment are not verified.
