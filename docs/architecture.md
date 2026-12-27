@@ -1,0 +1,6 @@
+# Reliability design
+The authoritative demo server stores its records separately from the client snapshot. Each write checks a base version, saves the result and the operation receipt in the same server record, and returns an accepted revision. A duplicate operation ID returns its original accepted result rather than applying the write twice. The client removes a queued operation only after receiving the acknowledgement and saving the updated local snapshot.
+
+The client serializes operations through a single busy state. It persists the queue before invoking the API. A failed request leaves the source operation unchanged for later retry. A stale version is held as a conflict and removed from implicit retry until reviewed. If the user keeps the local result, they rebase to the displayed reviewed version, not an unseen newer server version. A subsequent remote change causes another conflict rather than data loss.
+
+This is a deliberately limited simulation, not production storage or security guidance. A real backend would enforce idempotency and optimistic concurrency atomically in its database, validate all data and authentication, and use a real network/retry policy. A real mobile client would also manage migrations, concurrent writers, accessibility verification and device/platform tests.

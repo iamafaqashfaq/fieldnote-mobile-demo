@@ -1,0 +1,31 @@
+name: Verify mobile demo
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: stable
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+      - run: flutter build web --no-web-resources-cdn
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Browser render and persistence smoke
+        timeout-minutes: 2
+        run: node tool/browser_smoke.mjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: bash tool/bootstrap_mobile.sh
+      - run: flutter build apk --debug

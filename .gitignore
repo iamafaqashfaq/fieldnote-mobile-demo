@@ -1,0 +1,11 @@
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+android/
+ios/
+*.iml
+.idea/
+.DS_Store
+coverage/
